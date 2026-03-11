@@ -1,0 +1,35 @@
+services:
+  db:
+    build: .
+    container_name: api-db
+    restart: always
+    tty: true
+    ports:
+      - '5432:5432'
+    volumes:
+      - dbdata:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=projectdb
+      - POSTGRES_USER=postgres
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.app
+    container_name: api-app
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      - NODE_ENV=production
+      - APP_PORT=3000
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/projectdb?schema=public&sslmode=disable
+      - JWT_SECRET=jwt_secret_key
+      - JWT_EXPIRES_IN=864000
+    depends_on:
+      - db
+    command: ["node","dist/src/main.js"]
+
+volumes:
+  dbdata:

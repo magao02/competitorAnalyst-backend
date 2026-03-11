@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  Pendente
+  Concluído
+  Cancelado
+}
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String   @db.VarChar(255)
+  description String   @db.Text
+  price       Decimal    @db.Decimal(10, 2)
+  stock       Int      @db.Integer
+  category    String   @db.VarChar(255)
+
+  orderItems  OrderItem[]
+
+  @@map("products")
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  status    OrderStatus @default(Pendente)
+
+  total     Decimal     @db.Decimal(10,2)
+
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  items     OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         String   @id @default(uuid())
+
+  orderId    String
+  productId  String
+  name       String   @db.VarChar(255)
+
+  quantity   Int
+  price      Decimal  @db.Decimal(10,2)
+
+  order      Order    @relation(fields: [orderId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+
+  @@map("order_items")
+}
